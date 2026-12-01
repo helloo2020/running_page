@@ -84,6 +84,15 @@ export default function ActivityLog() {
   const extraFilters = ['date', 'city', 'title', 'place'].filter((name) =>
     params.has(name)
   );
+  const scopeLabel = [
+    ...extraFilters.map((name) => params.get(name)),
+    selectedBand?.label,
+    (year !== 'all' || month !== 'all') && period,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const summaryEntry =
+    selected || (entries.length === 1 ? entries[0] : undefined);
   const update = (
     values: Record<string, string | null>,
     clear = ['page', 'activity']
@@ -147,7 +156,9 @@ export default function ActivityLog() {
           <h2>
             {selected
               ? `${selected.date} · ${selected.title}`
-              : `${period} · ${routeView ? '跑步轨迹' : allTypes ? '活动地点' : '跑步地点'}`}
+              : scopeLabel
+                ? `${scopeLabel} · ${entries.length} 次`
+                : `${period} · ${routeView ? '跑步轨迹' : allTypes ? '活动地点' : '跑步地点'}`}
           </h2>
           {!selected && (
             <div
@@ -178,6 +189,16 @@ export default function ActivityLog() {
             </button>
           )}
         </div>
+        {summaryEntry && (
+          <p className="log-result-summary">
+            {!selected && (
+              <>
+                <time dateTime={summaryEntry.date}>{summaryEntry.date}</time> ·{' '}
+              </>
+            )}
+            {summaryEntry.place} · <span>用时 {logDuration(summaryEntry)}</span>
+          </p>
+        )}
         <LogMap
           entries={entries}
           selected={selected}
