@@ -6,6 +6,7 @@ import worldGeoJson from '@surbowl/world-geo-json-zh/world.zh.json';
 import { chinaCities } from '@/static/city';
 import { MAIN_COLOR, MUNICIPALITY_CITIES_ARR, NEED_FIX_MAP, RUN_TITLES, ACTIVITY_TYPES, RICH_TITLE, CYCLING_COLOR, HIKING_COLOR, WALKING_COLOR, SWIMMING_COLOR, RUN_COLOR, RUN_TRAIL_COLOR } from './const';
 import { FeatureCollection, LineString } from 'geojson';
+import { periodForStart } from './activityGroups';
 
 export type Coordinate = [number, number];
 
@@ -295,6 +296,14 @@ const getActivitySport = (act: Activity): string => {
   return "";
 }
 
+const periodTitles = {
+  morning: RUN_TITLES.MORNING_RUN_TITLE,
+  midday: RUN_TITLES.MIDDAY_RUN_TITLE,
+  afternoon: RUN_TITLES.AFTERNOON_RUN_TITLE,
+  evening: RUN_TITLES.EVENING_RUN_TITLE,
+  night: RUN_TITLES.NIGHT_RUN_TITLE,
+};
+
 const titleForRun = (run: Activity): string => {
   if (RICH_TITLE) {
     // 1. try to use user defined name
@@ -310,26 +319,13 @@ const titleForRun = (run: Activity): string => {
   }
   // 3. use time+length if location or type is not available
   const runDistance = run.distance / 1000;
-  const runHour = +run.start_date_local.slice(11, 13);
   if (runDistance > 20 && runDistance < 40) {
     return RUN_TITLES.HALF_MARATHON_RUN_TITLE;
   }
   if (runDistance >= 40) {
     return RUN_TITLES.FULL_MARATHON_RUN_TITLE;
   }
-  if (runHour >= 0 && runHour <= 10) {
-    return RUN_TITLES.MORNING_RUN_TITLE;
-  }
-  if (runHour > 10 && runHour <= 14) {
-    return RUN_TITLES.MIDDAY_RUN_TITLE;
-  }
-  if (runHour > 14 && runHour <= 18) {
-    return RUN_TITLES.AFTERNOON_RUN_TITLE;
-  }
-  if (runHour > 18 && runHour <= 21) {
-    return RUN_TITLES.EVENING_RUN_TITLE;
-  }
-  return RUN_TITLES.NIGHT_RUN_TITLE;
+  return periodTitles[periodForStart(run.start_date_local)];
 };
 
 export interface IViewState {

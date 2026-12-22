@@ -1,4 +1,5 @@
 import activities from '@/static/activities.json';
+import { getTimePeriod, periodForStart } from './activityGroups';
 import {
   Activity,
   Coordinate,
@@ -6,6 +7,8 @@ import {
   pathForRun,
   titleForRun,
 } from './utils';
+
+export { distanceBands, matchesDistance } from './activityGroups';
 
 // Reuse only the site's existing public dataset. Overview markers are approximate.
 export const logEntries = (activities as Activity[])
@@ -81,6 +84,7 @@ export const filterLogEntries = (params: URLSearchParams) => {
   const allTypes = params.get('type') === 'all';
   const city = params.get('city');
   const title = params.get('title');
+  const period = getTimePeriod(params.get('period'));
   const date = params.get('date');
   return logEntries.filter(
     (entry) =>
@@ -88,19 +92,7 @@ export const filterLogEntries = (params: URLSearchParams) => {
       (year === 'all' || entry.date.startsWith(year)) &&
       (!city || entry.run.location_country?.includes(city)) &&
       (!title || entry.title === title) &&
+      (!period || periodForStart(entry.run.start_date_local) === period.id) &&
       (!date || entry.date === date)
   );
-};
-
-// Disjoint ranges in meters; each measured distance belongs to exactly one band.
-export const distanceBands = [
-  { id: 'under5', label: '<5 km', min: 0, max: 5000 },
-  { id: '5to10', label: '5 km+', min: 5000, max: 10000 },
-  { id: '10tohalf', label: '10 km+', min: 10000, max: 21097.5 },
-  { id: 'halftofull', label: '半马+', min: 21097.5, max: 42195 },
-  { id: 'fullplus', label: '全马+', min: 42195, max: Infinity },
-];
-export const matchesDistance = (meters: number, band: string) => {
-  const range = distanceBands.find((item) => item.id === band);
-  return !range || (meters >= range.min && meters < range.max);
 };

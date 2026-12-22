@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Layout from '@/components/Layout';
 import LogMap from '@/components/LogMap';
+import { getTimePeriod } from '@/utils/activityGroups';
 import {
   filterLogEntries,
   distanceBands,
@@ -31,7 +32,7 @@ export default function ActivityLog() {
   const mapSection = useRef<HTMLElement>(null);
   const listSection = useRef<HTMLElement>(null);
   const scopeParams = new URLSearchParams();
-  ['year', 'type', 'city', 'title', 'date'].forEach((name) => {
+  ['year', 'type', 'city', 'title', 'date', 'period'].forEach((name) => {
     const value = params.get(name);
     if (value) scopeParams.set(name, value);
   });
@@ -81,11 +82,16 @@ export default function ActivityLog() {
     (sum, entry) => sum + entry.run.distance / 1000,
     0
   );
-  const extraFilters = ['date', 'city', 'title', 'place'].filter((name) =>
-    params.has(name)
-  );
+  const selectedPeriod = getTimePeriod(params.get('period'));
+  const extraFilters = [
+    params.get('date'),
+    params.get('city'),
+    params.get('title'),
+    params.get('place'),
+    selectedPeriod?.label,
+  ].filter(Boolean);
   const scopeLabel = [
-    ...extraFilters.map((name) => params.get(name)),
+    ...extraFilters,
     selectedBand?.label,
     (year !== 'all' || month !== 'all') && period,
   ]
@@ -227,6 +233,7 @@ export default function ActivityLog() {
           <button
             className="text-button log-clear"
             disabled={
+              !selectedPeriod &&
               ![
                 'view',
                 'year',
@@ -298,6 +305,7 @@ export default function ActivityLog() {
                     'date',
                     'place',
                     'title',
+                    'period',
                     'month',
                   ])
                 }
@@ -313,6 +321,7 @@ export default function ActivityLog() {
                     'date',
                     'place',
                     'title',
+                    'period',
                     'month',
                   ])
                 }
@@ -391,9 +400,7 @@ export default function ActivityLog() {
         )}
         {extraFilters.length > 0 && (
           <div className="log-extra-filters">
-            <span>
-              {extraFilters.map((name) => params.get(name)).join(' · ')}
-            </span>
+            <span>{extraFilters.join(' · ')}</span>
           </div>
         )}
         <p className="log-list-status" aria-live="polite">

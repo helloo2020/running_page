@@ -79,16 +79,8 @@ const Index = () => {
           <div className="overview-section">
             <LocationSummary />
           </div>
-          <div className="period-section">
-            <PeriodStat
-              onClick={(title) =>
-                navigate(
-                  `/log?${new URLSearchParams({ year: 'all', type: 'all', title })}`
-                )
-              }
-            />
-          </div>
-          <div className="countries-section">
+          <div className="breakdown-section">
+            <PeriodStat />
             <CountriesStat
               onCityClick={(city) =>
                 navigate(
@@ -99,9 +91,7 @@ const Index = () => {
           </div>
         </>
       )}
-      <section className="history-section">
-        <SVGStat locateActivity={locateActivity} />
-      </section>
+      <SVGStat locateActivity={locateActivity} />
       {import.meta.env.VERCEL && <Analytics />}
     </Layout>
   );

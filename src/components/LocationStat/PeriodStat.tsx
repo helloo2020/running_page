@@ -1,47 +1,72 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import useActivities from '@/hooks/useActivities';
-import { RUN_TITLES } from '@/utils/const';
+import { distanceBands, timePeriods } from '@/utils/activityGroups';
 
-const PeriodStat = ({ onClick }: { onClick: (_period: string) => void }) => {
-  const { runPeriod } = useActivities();
+const longestFirst = [...distanceBands]
+  .reverse()
+  .map(({ id, rangeLabel }) => ({ id, label: rangeLabel }));
 
-  const periodArr = Object.entries(runPeriod);
-  const priorities = [
-    RUN_TITLES.FULL_MARATHON_RUN_TITLE,
-    RUN_TITLES.HALF_MARATHON_RUN_TITLE,
-  ];
-  periodArr.sort(([periodA, countA], [periodB, countB]) => {
-    const priorityA = priorities.indexOf(periodA);
-    const priorityB = priorities.indexOf(periodB);
+const PeriodStat = () => {
+  const [byDistance, setByDistance] = useState(true);
+  const { activities, distanceCounts, periodCounts } = useActivities();
+  const groups = byDistance ? longestFirst : timePeriods;
+  const counts = byDistance ? distanceCounts : periodCounts;
 
-    if (priorityA !== priorityB) {
-      return (
-        (priorityA === -1 ? priorities.length : priorityA) -
-        (priorityB === -1 ? priorities.length : priorityB)
-      );
-    }
-    return countB - countA;
-  });
   return (
-    <div className="stat-section">
-      <p className="mb-3 text-sm font-semibold text-[var(--muted)]">运动类型</p>
-      <section>
-        {periodArr.map(([period, times]) => (
+    <section className="stat-section">
+      <div className="section-toolbar">
+        <h2>运动类型</h2>
+        <div
+          className="log-type log-segment"
+          role="group"
+          aria-label="运动分类方式"
+        >
           <button
-            key={period}
             type="button"
-            className="flex w-full items-baseline justify-between py-2 text-left"
-            onClick={() => onClick(period)}
+            aria-pressed={byDistance}
+            onClick={() => setByDistance(true)}
           >
-            <span className="text-sm font-medium text-[var(--ink)]">
-              {period}
-            </span>
-            <span className="text-xs font-medium text-[rgb(var(--accent-rgb))]">
-              {times} 次
-            </span>
+            距离
           </button>
-        ))}
-      </section>
-    </div>
+          <button
+            type="button"
+            aria-pressed={!byDistance}
+            onClick={() => setByDistance(false)}
+          >
+            时段
+          </button>
+        </div>
+      </div>
+      <ul className="activity-breakdown" aria-live="polite">
+        {groups.map(({ id, label }) => {
+          const count = counts[id] || 0;
+          const filter: Record<string, string> = byDistance
+            ? { view: 'distance', distance: id }
+            : { period: id };
+          const params = new URLSearchParams({
+            year: 'all',
+            type: 'all',
+            ...filter,
+          });
+          return (
+            <li key={id}>
+              <Link to={`/log?${params}`}>
+                <span>{label}</span>
+                <span className="activity-track" aria-hidden="true">
+                  {count > 0 && (
+                    <span
+                      style={{ width: `${(100 * count) / activities.length}%` }}
+                    />
+                  )}
+                </span>
+                <span>{count} 次</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 };
 

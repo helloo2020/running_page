@@ -16,9 +16,7 @@ const CountriesStat = ({ onCityClick, selectedCity }: ICountriesStatProps) => {
 
   return (
     <section className="country-list">
-      <p className="mb-3 text-sm font-semibold text-[var(--muted)]">
-        跑过的国家
-      </p>
+      <h2>跑过的国家</h2>
       <div className="flex flex-wrap gap-2 lg:grid lg:grid-cols-1">
         {countries.map(([country, cities]) => {
           const cityEntries = Object.entries(cities).sort(

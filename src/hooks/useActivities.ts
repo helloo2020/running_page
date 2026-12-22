@@ -1,25 +1,26 @@
-import { locationForRun, titleForRun } from '@/utils/utils';
+import { locationForRun } from '@/utils/utils';
+import { distanceBandFor, periodForStart } from '@/utils/activityGroups';
 import activities from '@/static/activities.json';
 
-const useActivities = () => {
+const summarizeActivities = () => {
   const cities: Record<string, number> = {};
   const countryCities: Record<string, Record<string, number>> = {};
   const countryDistances: Record<string, number> = {};
-  const runPeriod: Record<string, number> = {};
+  const periodCounts: Record<string, number> = {};
+  const distanceCounts: Record<string, number> = {};
+  let totalMeters = 0;
   const provinces: Set<string> = new Set();
   const countries: Set<string> = new Set();
-  let years: Set<string> = new Set();
-  let thisYear = '';
+  const years = new Set<string>();
 
   activities.forEach((run) => {
     const location = locationForRun(run);
 
-    const periodName = titleForRun(run);
-    if (periodName) {
-      runPeriod[periodName] = runPeriod[periodName]
-        ? runPeriod[periodName] + 1
-        : 1;
-    }
+    totalMeters += run.distance;
+    const period = periodForStart(run.start_date_local);
+    periodCounts[period] = (periodCounts[period] || 0) + 1;
+    const band = distanceBandFor(run.distance);
+    if (band) distanceCounts[band.id] = (distanceCounts[band.id] || 0) + 1;
 
     const { city, province, country } = location;
     const countryName = country || (province || city ? '中国' : '');
@@ -44,8 +45,7 @@ const useActivities = () => {
     years.add(year);
   });
 
-  let yearsArray = [...years].sort().reverse();
-  if (years) [thisYear] = yearsArray; // set current year as first one of years array
+  const yearsArray = [...years].sort().reverse();
 
   return {
     activities,
@@ -55,9 +55,14 @@ const useActivities = () => {
     cities,
     countryCities,
     countryDistances,
-    runPeriod,
-    thisYear,
+    totalMeters,
+    periodCounts,
+    distanceCounts,
+    thisYear: yearsArray[0] || '',
   };
 };
 
+// The activity snapshot is static for the lifetime of this page.
+const summary = summarizeActivities();
+const useActivities = () => summary;
 export default useActivities;
