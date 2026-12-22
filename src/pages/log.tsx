@@ -356,15 +356,6 @@ export default function ActivityLog() {
                 </button>
               ))}
             </div>
-            {selectedBand && (
-              <p className="log-distance-note" aria-live="polite">
-                {selectedBand.max === Infinity
-                  ? `距离 ≥ ${selectedBand.min / 1000} km`
-                  : selectedBand.min === 0
-                    ? `距离 < ${selectedBand.max / 1000} km`
-                    : `${selectedBand.min / 1000} km ≤ 距离 < ${selectedBand.max / 1000} km`}
-              </p>
-            )}
           </div>
         ) : (
           <div
@@ -404,11 +395,19 @@ export default function ActivityLog() {
           </div>
         )}
         <p className="log-list-status" aria-live="polite">
-          {period}
-          {band !== 'all' &&
-            ` · ${distanceBands.find((item) => item.id === band)?.label || '全部'}`}{' '}
-          · 共 {entries.length} 条
-          {entries.length > 0 && ` · 第 ${page} / ${totalPages} 页`}
+          {selectedBand && (
+            <span>
+              {selectedBand.max === Infinity
+                ? `距离 ≥ ${selectedBand.min / 1000} km`
+                : selectedBand.min === 0
+                  ? `距离 < ${selectedBand.max / 1000} km`
+                  : `${selectedBand.min / 1000} km ≤ 距离 < ${selectedBand.max / 1000} km`}
+            </span>
+          )}
+          <span className="log-page-info">
+            {period} · 共 {entries.length} 条
+            {entries.length > 0 && ` · 第 ${page} / ${totalPages} 页`}
+          </span>
         </p>
         <div
           className={`log-column-head ${year === 'all' ? 'log-all-years' : ''}`}

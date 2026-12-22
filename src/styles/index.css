@@ -1013,7 +1013,11 @@ select option {
   color: var(--muted);
 }
 .log-list-status {
-  margin: 16px 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 10px 0 12px;
   font-size: 11px;
   color: var(--muted);
 }
@@ -1270,11 +1274,9 @@ select option {
 .log-map-caption {
   align-items: center;
 }
-.log-distance-note {
-  color: var(--muted);
-  font-size: 10px;
-  margin: 8px 0 0;
-  line-height: 1.6;
+.log-page-info {
+  margin-left: auto;
+  text-align: right;
 }
 @media (max-width: 700px) {
   .log-map-heading {
